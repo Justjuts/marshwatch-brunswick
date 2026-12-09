@@ -1,0 +1,50 @@
+# Build & LaTeX temporary artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/*.fdb_latexmk
+docs/*.fls
+docs/*.synctex.gz
+
+# Environments & secrets
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Archived backups & runtime artifacts
+.backups/
+data/
+logs/
+.venv/
+ssl/*.key
+ssl/*.pem
+# Secrets, clés et environnements locaux (GitHub Policy / PIPEDA / Loi 2013-450)
+!.env.example
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+# Caches, environnements virtuels et artefacts de build
+*.egg-info/
+.pytest_cache/
+venv/
+node_modules/
+dist/
+build/
+# Données locales, sauvegardes et journaux (rétention / minimisation)
+data/*.db
+data/*.sqlite*
+logs/*.jsonl
+logs/*.log

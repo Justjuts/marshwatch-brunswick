@@ -1,0 +1,158 @@
+\documentclass[10.5pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[letterpaper, top=0.9in, bottom=0.9in, left=0.8in, right=0.8in]{geometry}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+
+\definecolor{MapleRed}{HTML}{B91C1C}
+\definecolor{FundyTeal}{HTML}{0F766E}
+\definecolor{AtlanticNavy}{HTML}{0F172A}
+\definecolor{IceMist}{HTML}{F0FDFA}
+\definecolor{FrostBlue}{HTML}{F8FAFC}
+\definecolor{AmberWarnBg}{HTML}{FFFBEB}
+\definecolor{AmberWarnBorder}{HTML}{D97706}
+\definecolor{SlateMuted}{HTML}{475569}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=FundyTeal,
+  urlcolor=FundyTeal,
+  pdftitle={MarshWatch \& TideRoute - Canada Bilingual (FR/EN) - New Brunswick},
+  pdfauthor={MarshWatch \& TideRoute Team}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{SlateMuted}{\textbf{MarshWatch \& TideRoute} $\bullet$ Canada Bilingual (FR / EN) --- New Brunswick (NB)}}
+\fancyhead[R]{\small\textcolor{MapleRed}{\textbf{Delivery / Cl\^oture : Dec 9, 2026}}}
+\fancyfoot[L]{\small\textcolor{SlateMuted}{PIPEDA / LPRPDE $\bullet$ NB RTIPPA $\bullet$ WCAG 2.1 AA $\bullet$ YMYL}}
+\fancyfoot[R]{\small\textcolor{AtlanticNavy}{\textbf{Page \thepage}}}
+\renewcommand{\headrulewidth}{0.7pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+\titleformat{\section}
+  {\Large\bfseries\color{AtlanticNavy}}
+  {\colorbox{FundyTeal}{\textcolor{white}{\,\thesection\,}}}{0.65em}{}
+  [\vspace{3pt}{\color{FundyTeal}\titlerule[1.2pt]}]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{MapleRed}}
+  {\thesubsection}{0.5em}{}
+
+\setlist[itemize]{leftmargin=1.35em, itemsep=4pt, topsep=4pt}
+\renewcommand{\arraystretch}{1.28}
+
+\begin{document}
+
+% ==================== BILINGUAL HERO BANNER ====================
+\begin{tcolorbox}[
+  colback=AtlanticNavy,
+  colframe=MapleRed,
+  boxrule=1.8pt,
+  arc=8pt,
+  left=16pt, right=16pt, top=15pt, bottom=15pt
+]
+  {\small\textcolor{IceMist}{\textbf{CANADA BILINGUAL (FR / EN) $\bullet$ NOUVEAU-BRUNSWICK / NEW BRUNSWICK (SACKVILLE \& TANTRAMAR MARSHES)}}}\\[6pt]
+  {\Huge\bfseries\textcolor{white}{MarshWatch \& TideRoute}}\\[5pt]
+  {\large\textcolor{FrostBlue}{FR : S\'ecurit\'e routi\`ere, m\'et\'eo g\'eolocalis\'ee et alertes officielles pour les r\'esidents c\^otiers}}\\[2pt]
+  {\large\textcolor{FrostBlue}{EN : Road safety, location weather, route trace \& official advisories for coastal residents}}\\[12pt]
+  \begin{tabularx}{\textwidth}{@{}XXX@{}}
+    \textcolor{white}{\textbf{Target / \'Ech\'eance :} Dec 9, 2026} &
+    \textcolor{white}{\textbf{Test Suite :} 15 PASS / 0 FAIL} &
+    \textcolor{white}{\textbf{Languages :} 100\,\% FR / EN}
+  \end{tabularx}
+\end{tcolorbox}
+
+\vspace{6pt}
+
+% ==================== BILINGUAL LIFE-SAFETY NOTICE ====================
+\begin{tcolorbox}[
+  colback=AmberWarnBg,
+  colframe=AmberWarnBorder,
+  boxrule=1.1pt,
+  arc=6pt,
+  left=12pt, right=12pt, top=9pt, bottom=9pt
+]
+  \textbf{\textcolor{AmberWarnBorder}{S\'ECURIT\'E VITALE / LIFE SAFETY (CANADA \& NB) :}}
+  Ne jamais traverser une route inond\'ee. / Never drive or walk through flooded roads.
+  Urgences / Emergencies : \textbf{911} $\bullet$ Routes NB / Road Conditions : \textbf{511} (\url{https://511.gnb.ca/roadconditions}) $\bullet$ Cours d'eau / River Watch : \textbf{1-888-561-4048}.
+  Z\'ero donn\'ee invent\'ee ; ne remplace jamais les autorit\'es officielles. / Zero invented data; never replaces official emergency authorities.
+\end{tcolorbox}
+
+\vspace{6pt}
+
+% ==================== SECTION 1 : ZONES 1, 2, 3 (FR / EN) ====================
+\section{Zones Op\'erationnelles / Operational Zones (1, 2 \& 3)}
+
+\begin{tcolorbox}[colback=IceMist, colframe=FundyTeal, boxrule=0.9pt, arc=6pt, left=12pt, right=12pt, top=10pt, bottom=10pt]
+  \begin{itemize}
+    \item \textbf{Zone 1 --- S\'ecurit\'e Routi\`ere / Road Security :}
+      FR : \'Evalue pluie (\texttt{mm/h}) et mar\'ee (\texttt{NORMAL}, \texttt{HIGH\_TIDE}, \texttt{KING\_TIDE}, \texttt{FLOOD\_STAGE}, \texttt{UNKNOWN}) pour zones inond\'ees, refoulement et aquaplanage.\\
+      EN : Evaluates rainfall (\texttt{mm/hr}) and tide status (\texttt{NORMAL}, \texttt{HIGH\_TIDE}, \texttt{KING\_TIDE}, \texttt{FLOOD\_STAGE}, \texttt{UNKNOWN}) for flooded zones, backflow, and hydroplaning.
+    \item \textbf{Zone 2 --- Carte Interactive \& M\'et\'eo 7 Jours / Interactive Map \& 7-Day Weather :}
+      FR : Affiche Origine (O), Destination (D) et le trac\'e, avec tableau \texttt{<canvas>} indiquant pays, ville, GPS et pr\'evisions Open-Meteo.\\
+      EN : Displays Origin (O), Destination (D) and route trace, plus a 7-day \texttt{<canvas>} weather table showing country, city, GPS coordinates and Open-Meteo forecasts.
+    \item \textbf{Zone 3 --- Envoi Double Idempotent / Idempotent Dual Dispatch :}
+      FR : \'Evite les doublons push et courriel partageant le m\^eme \texttt{alert\_id}, sans conservation de donn\'ees personnelles.\\
+      EN : Prevents duplicate push and email dispatches sharing the same \texttt{alert\_id}, with zero personal data retention.
+  \end{itemize}
+\end{tcolorbox}
+
+\vspace{6pt}
+
+% ==================== SECTION 2 : OFFICIAL GOVERNMENT SOURCES (FR / EN) ====================
+\section{Portails Gouvernementaux Officiels / Official Government Sources}
+
+\begin{itemize}
+  \item \textbf{Environnement et Changement climatique Canada / Environment and Climate Change Canada (NB Weather Alerts) :}\\
+    \url{https://weather.gc.ca/?alertTableFilterProv=NB}
+  \item \textbf{Nouveau-Brunswick 511 / New Brunswick 511 (Road Conditions \& Closures / \'Etat des routes) :}\\
+    \url{https://511.gnb.ca/roadconditions}
+  \item \textbf{Gouvernement du Nouveau-Brunswick / Government of New Brunswick (River Watch / Surveillance des crues) :}\\
+    \url{https://www.gnb.ca/en/emergency/river-watch.html}
+  \item \textbf{P\^eches et Oc\'eans Canada / Fisheries and Oceans Canada (Tides \& Water Levels / Mar\'ees) :}\\
+    \url{https://www.tides.gc.ca/en/stations}
+  \item \textbf{Service hydrom\'etrique Wateroffice / Wateroffice Hydrometric Data :}\\
+    \url{https://wateroffice.ec.gc.ca/}
+  \item \textbf{S\'ecurit\'e publique Canada / Public Safety Canada (Get Prepared / Pr\'eparation aux urgences) :}\\
+    \url{https://www.getprepared.gc.ca/}
+\end{itemize}
+
+\vspace{6pt}
+
+% ==================== SECTION 3 : COMPLIANCE & VERIFICATION (FR / EN) ====================
+\section{Conformit\'e \& Validation / Compliance \& Verification}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+  \toprule
+  \textbf{Framework / R\'ef\'erentiel} & \textbf{Bilingual Alignment (FR / EN)} \\
+  \midrule
+  \textbf{Canadian \& NB Laws / Lois CA \& NB} &
+  PIPEDA / LPRPDE, NB RTIPPA, Accessible Canada Act / WCAG 2.1 AA, zero PII retained, 24h TTL. \\
+  \textbf{International Norms / Normes Int.} &
+  UNDRR Sendai Framework (clear stress alerts), GDPR principles (data minimization), ISO/IEC 27001 hygiene. \\
+  \textbf{Google Policy \& YMYL} &
+  Google AI Principles \& YMYL safety standards: direct links to official government portals, zero invented data. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tcolorbox}[colback=FrostBlue, colframe=AtlanticNavy, boxrule=0.8pt, arc=6pt, left=12pt, right=12pt, top=9pt, bottom=9pt]
+  \textbf{Validation \& Backups / \'Etat de validation \& sauvegardes :}
+  Suite valid\'ee \`a \textbf{15 PASS / 0 FAIL} (\texttt{run\_all\_tests\_brunswick.sh}).
+  Sauvegardes / Backups : \texttt{.backups/} et \texttt{\textasciitilde/Documents/MarshWatch-Backups/}.
+\end{tcolorbox}
+
+\noindent\small\textcolor{SlateMuted}{\textbf{Non-Affiliation \& Apache 2.0 :} Contribution / soumission ind\'ependante ; aucun lien avec Google ni le Gouvernement du Canada. Portail communautaire : \url{https://gdg.community.dev/gdg-brunswick/}. Licence Apache 2.0 ; z\'ero donn\'ee personnelle ou invent\'ee. / Independent community submission; not affiliated with Google or the Government of Canada. Shared under Apache 2.0 with zero personal or invented data.}
+
+\end{document}

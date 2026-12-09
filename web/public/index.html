@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MarshWatch &amp; TideRoute — Sécurité vitale des habitants</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/i18n.js" defer></script>
+</head>
+<body data-page-title="pageTitleHome">
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-block">
+        <h1 data-i18n="title">MarshWatch &amp; TideRoute</h1>
+        <p data-i18n="subtitle" style="margin:0.3rem 0 0; color: var(--muted);"></p>
+      </div>
+      <nav class="nav-row" aria-label="Navigation principale">
+        <a class="nav-link active" href="/" data-i18n="navHome">Accueil sécurité</a>
+        <a class="nav-link" href="/advisories.html" data-i18n="navConsole">Tableau Météo &amp; Carte</a>
+        <a class="nav-link" href="/official.html" data-i18n="navOfficial">Alertes Officielles &amp; Lois</a>
+        <button type="button" class="secondary" id="langBtn" data-i18n="langBtn">English</button>
+      </nav>
+    </header>
+
+    <div class="stress-bar">
+      <strong data-i18n="stressLabel">Mode stress et lisibilité</strong>
+      <div class="nav-row">
+        <button type="button" class="secondary" id="stressCalmBtn" data-i18n="stressCalmBtn">Vue complète</button>
+        <button type="button" class="mode-active" id="stressHighBtn" data-i18n="stressHighBtn">Stress élevé (Action rapide)</button>
+      </div>
+    </div>
+
+    <div class="stress-banner" role="alert" data-i18n="lifeSafetyBanner"></div>
+
+    <section class="hero">
+      <span class="badge safe" data-i18n="govBadge"></span>
+      <h2 data-i18n="heroTitle" style="margin:0.75rem 0 0.45rem;"></h2>
+      <p data-i18n="heroCopy" style="margin:0 0 1.1rem; color: var(--muted);"></p>
+      <div class="nav-row">
+        <a class="btn" href="/advisories.html" data-i18n="ctaConsole">Ouvrir le tableau météo et carte</a>
+        <a class="btn secondary" href="/health" data-i18n="ctaHealth">État du service (JSON)</a>
+      </div>
+    </section>
+
+    <section class="grid-3" aria-label="Zones d'action cliquables">
+      <button type="button" class="zone-card" data-zone-target="sec-security">
+        <div>
+          <h3 data-i18n="zone1Title">Zone 1 — Sécurité routière</h3>
+          <p data-i18n="zone1Copy" style="margin:0; color: var(--muted); font-weight:500;"></p>
+        </div>
+        <span class="zone-cta" data-i18n="zone1Cta">Ouvrir Zone 1 : Sécurité routière -&gt;</span>
+      </button>
+
+      <button type="button" class="zone-card" data-zone-target="sec-route">
+        <div>
+          <h3 data-i18n="zone2Title">Zone 2 — Tracé carte &amp; itinéraire pratique</h3>
+          <p data-i18n="zone2Copy" style="margin:0; color: var(--muted); font-weight:500;"></p>
+        </div>
+        <span class="zone-cta" data-i18n="zone2Cta">Ouvrir Zone 2 : Tracé &amp; itinéraire -&gt;</span>
+      </button>
+
+      <button type="button" class="zone-card" data-zone-target="sec-dispatch">
+        <div>
+          <h3 data-i18n="zone3Title">Zone 3 — Envoi double idempotent</h3>
+          <p data-i18n="zone3Copy" style="margin:0; color: var(--muted); font-weight:500;"></p>
+        </div>
+        <span class="zone-cta" data-i18n="zone3Cta">Ouvrir Zone 3 : Envoi double -&gt;</span>
+      </button>
+    </section>
+
+    <main class="panel">
+      <h2 data-i18n="truthHeading">Règle d'honnêteté et limite des données</h2>
+      <p data-i18n="truthCopy" style="margin:0; color: var(--muted);"></p>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".zone-card[data-zone-target]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-zone-target") || "sec-security";
+            window.location.href = `/advisories.html?zone=${encodeURIComponent(target)}#${target}`;
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

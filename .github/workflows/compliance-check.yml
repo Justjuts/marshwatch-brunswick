@@ -1,0 +1,38 @@
+name: Compliance & Secret Hygiene Check
+
+on:
+  pull_request:
+    branches: ["**"]
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for forbidden tracked secret/key files
+        run: |
+          set -euo pipefail
+          violations=$(git ls-files | grep -E '(^|/)\.env($|\.)|(\.pem|\.key|\.p12|\.pfx|id_rsa|id_ed25519)$' | grep -v '\.env\.example$' || true)
+          if [ -n "$violations" ]; then
+            echo "ERROR: Forbidden secret or key file tracked in Git:"
+            echo "$violations"
+            exit 1
+          fi
+
+      - name: Scan for common hardcoded credential patterns in tracked files
+        run: |
+          set -euo pipefail
+          # Recherche de motifs génériques de clés/jetons (exclut .env.example et docs)
+          matches=$(git ls-files -- ':!.env.example' ':!*.md' | xargs -r grep -nE '(AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z\-_]{35}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' || true)
+          if [ -n "$matches" ]; then
+            echo "ERROR: Potential hardcoded secret pattern found:"
+            echo "$matches"
+            exit 1
+          fi

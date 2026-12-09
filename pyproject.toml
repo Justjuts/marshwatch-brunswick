@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marshwatch-brunswick"
+version = "0.2.0"
+description = "Beautiful Marshes of Brunswick (MarshWatch & TideRoute) multi-agent flood and practical route advisory aligned with PIPEDA, New Brunswick RTIPPA, and Google policy"
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=1.0.0",
+    "polars>=1.12.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "pytest>=8.3.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["config*", "schemas*", "observability*", "tools*", "agents*", "tests*"]

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Official Government Alerts and Regulatory Compliance for MarshWatch & TideRoute (Canada & New Brunswick)">
+  <title>Alertes Officielles &amp; Conformité — MarshWatch &amp; TideRoute</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/i18n.js" defer></script>
+</head>
+<body data-page-title="pageTitleOfficial">
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-block">
+        <h1 data-i18n="offTitle">Alertes Officielles Gouvernementales &amp; Conformité</h1>
+        <p data-i18n="offSubtitle" style="margin:0.3rem 0 0; color: var(--muted);"></p>
+      </div>
+      <nav class="nav-row" aria-label="Navigation principale">
+        <a class="nav-link" href="/" data-i18n="navHome">Accueil sécurité</a>
+        <a class="nav-link" href="/advisories.html" data-i18n="navConsole">Tableau Météo &amp; Carte</a>
+        <a class="nav-link active" href="/official.html" data-i18n="navOfficial">Alertes Officielles &amp; Lois</a>
+        <button type="button" class="secondary" id="langBtn" data-i18n="langBtn">English</button>
+      </nav>
+    </header>
+
+    <div class="stress-bar">
+      <strong data-i18n="stressLabel">Mode stress et lisibilité</strong>
+      <div class="nav-row">
+        <button type="button" class="secondary" id="stressCalmBtn" data-i18n="stressCalmBtn">Vue complète</button>
+        <button type="button" class="mode-active" id="stressHighBtn" data-i18n="stressHighBtn">Stress élevé (Action rapide)</button>
+      </div>
+    </div>
+
+    <div class="stress-banner" role="alert" data-i18n="lifeSafetyBanner"></div>
+
+    <section class="panel" style="border-left: 6px solid var(--sky); background: #f0f9ff;">
+      <p data-i18n="offEmergencyBox" style="margin:0; font-weight:800; color:#0c4a6e;"></p>
+    </section>
+
+    <main>
+      <section class="panel" aria-labelledby="sourcesHeading">
+        <h2 id="sourcesHeading" data-i18n="offSourcesHeading">Sources Gouvernementales Officielles (Canada &amp; Nouveau-Brunswick)</h2>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <article class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+            <h3 data-i18n="offSrc1Title">Environnement et Changement climatique Canada — Alertes météo NB</h3>
+            <p data-i18n="offSrc1Desc" style="margin:0 0 0.5rem; color: var(--muted);"></p>
+            <p style="margin:0 0 0.65rem; font-size:0.86rem;"><code>https://weather.gc.ca/?alertTableFilterProv=NB</code></p>
+            <a class="btn" href="https://weather.gc.ca/?alertTableFilterProv=NB" target="_blank" rel="noopener noreferrer" data-i18n="offOpenLink">Ouvrir le portail officiel -&gt;</a>
+          </article>
+
+          <article class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+            <h3 data-i18n="offSrc2Title">Nouveau-Brunswick 511 — État des routes et fermetures en direct</h3>
+            <p data-i18n="offSrc2Desc" style="margin:0 0 0.5rem; color: var(--muted);"></p>
+            <p style="margin:0 0 0.65rem; font-size:0.86rem;"><code>https://511.gnb.ca/roadconditions</code></p>
+            <a class="btn" href="https://511.gnb.ca/roadconditions" target="_blank" rel="noopener noreferrer" data-i18n="offOpenLink">Ouvrir le portail officiel -&gt;</a>
+          </article>
+
+          <article class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+            <h3 data-i18n="offSrc3Title">Gouvernement du Nouveau-Brunswick — Surveillance des cours d'eau &amp; OMU</h3>
+            <p data-i18n="offSrc3Desc" style="margin:0 0 0.5rem; color: var(--muted);"></p>
+            <p style="margin:0 0 0.65rem; font-size:0.86rem;"><code>https://www.gnb.ca/en/emergency/river-watch.html</code></p>
+            <a class="btn" href="https://www.gnb.ca/en/emergency/river-watch.html" target="_blank" rel="noopener noreferrer" data-i18n="offOpenLink">Ouvrir le portail officiel -&gt;</a>
+          </article>
+
+          <article class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+            <h3 data-i18n="offSrc4Title">Pêches et Océans Canada — Marées, courants et niveaux d'eau</h3>
+            <p data-i18n="offSrc4Desc" style="margin:0 0 0.5rem; color: var(--muted);"></p>
+            <p style="margin:0 0 0.65rem; font-size:0.86rem;"><code>https://www.tides.gc.ca/en/stations</code></p>
+            <a class="btn" href="https://www.tides.gc.ca/en/stations" target="_blank" rel="noopener noreferrer" data-i18n="offOpenLink">Ouvrir le portail officiel -&gt;</a>
+          </article>
+
+          <article class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+            <h3 data-i18n="offSrc5Title">Service météorologique du Canada (Wateroffice) — Données hydrométriques</h3>
+            <p data-i18n="offSrc5Desc" style="margin:0 0 0.5rem; color: var(--muted);"></p>
+            <p style="margin:0 0 0.65rem; font-size:0.86rem;"><code>https://wateroffice.ec.gc.ca/</code></p>
+            <a class="btn" href="https://wateroffice.ec.gc.ca/" target="_blank" rel="noopener noreferrer" data-i18n="offOpenLink">Ouvrir le portail officiel -&gt;</a>
+          </article>
+
+          <article class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+            <h3 data-i18n="offSrc6Title">Sécurité publique Canada — Préparez-vous (Inondations &amp; urgences)</h3>
+            <p data-i18n="offSrc6Desc" style="margin:0 0 0.5rem; color: var(--muted);"></p>
+            <p style="margin:0 0 0.65rem; font-size:0.86rem;"><code>https://www.getprepared.gc.ca/</code></p>
+            <a class="btn" href="https://www.getprepared.gc.ca/" target="_blank" rel="noopener noreferrer" data-i18n="offOpenLink">Ouvrir le portail officiel -&gt;</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="complianceHeading">
+        <h2 id="complianceHeading" data-i18n="offComplianceHeading">Optimisation selon les Lois Canadiennes, Internationales et Google Policy</h2>
+
+        <div class="grid-3" style="margin-bottom:0;">
+          <article class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+            <h3 data-i18n="offCanLawTitle">1. Lois Canadiennes et du Nouveau-Brunswick</h3>
+            <ul class="clean-list">
+              <li data-i18n="offCanLaw1"></li>
+              <li data-i18n="offCanLaw2"></li>
+              <li data-i18n="offCanLaw3"></li>
+              <li data-i18n="offCanLaw4"></li>
+            </ul>
+          </article>
+
+          <article class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+            <h3 data-i18n="offIntlLawTitle">2. Normes et Lois Internationales</h3>
+            <ul class="clean-list">
+              <li data-i18n="offIntlLaw1"></li>
+              <li data-i18n="offIntlLaw2"></li>
+              <li data-i18n="offIntlLaw3"></li>
+            </ul>
+          </article>
+
+          <article class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+            <h3 data-i18n="offGoogleTitle">3. Google Policy et Standards de Sécurité YMYL</h3>
+            <ul class="clean-list">
+              <li data-i18n="offGoogle1"></li>
+              <li data-i18n="offGoogle2"></li>
+              <li data-i18n="offGoogle3"></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

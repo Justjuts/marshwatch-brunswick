@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Tableau Météo Interactif, Carte &amp; Itinéraires — MarshWatch &amp; TideRoute</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="/i18n.js" defer></script>
+</head>
+<body data-page-title="pageTitleAdvisories">
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-block">
+        <h1 data-i18n="consoleTitle">Références géographiques, Tableau Météo Interactif &amp; Sécurité</h1>
+        <p data-i18n="consoleSubtitle" style="margin:0.3rem 0 0; color: var(--muted);"></p>
+      </div>
+      <nav class="nav-row" aria-label="Navigation principale">
+        <a class="nav-link" href="/" data-i18n="navHome">Accueil sécurité</a>
+        <a class="nav-link active" href="/advisories.html" data-i18n="navConsole">Tableau Météo &amp; Carte</a>
+        <a class="nav-link" href="/official.html" data-i18n="navOfficial">Alertes Officielles &amp; Lois</a>
+        <button type="button" class="secondary" id="langBtn" data-i18n="langBtn">English</button>
+      </nav>
+    </header>
+
+    <div class="stress-bar">
+      <strong data-i18n="stressLabel">Mode stress et lisibilité</strong>
+      <div class="nav-row">
+        <button type="button" class="secondary" id="stressCalmBtn" data-i18n="stressCalmBtn">Vue complète</button>
+        <button type="button" class="mode-active" id="stressHighBtn" data-i18n="stressHighBtn">Stress élevé (Action rapide)</button>
+      </div>
+    </div>
+
+    <div class="stress-banner" role="alert" data-i18n="lifeSafetyBanner"></div>
+
+    <section class="panel" id="sec-route">
+      <h2 data-i18n="formHeading">Origine, Destination, Carte et Météo par Localisation</h2>
+      <form id="advisoryForm">
+        <div class="form-grid">
+          <label>
+            <span data-i18n="lblAlertId">Identifiant d'alerte (Alert ID)</span>
+            <input type="text" id="alertId" maxlength="64" required>
+          </label>
+          <label>
+            <span data-i18n="lblZone">Zone de marais / corridor</span>
+            <input type="text" id="zone" maxlength="160" required>
+          </label>
+          <label>
+            <span data-i18n="lblOrigin">Coordonnées Origine (lat, lon)</span>
+            <input type="text" id="origin" maxlength="160" required>
+          </label>
+          <label>
+            <span data-i18n="lblDestination">Coordonnées Destination (lat, lon)</span>
+            <input type="text" id="destination" maxlength="160" required>
+          </label>
+          <label>
+            <span data-i18n="lblRain">Précipitations (mm/h)</span>
+            <input type="number" step="0.5" min="0" max="500" id="rain" value="10" required>
+          </label>
+          <label>
+            <span data-i18n="lblTide">État de la marée</span>
+            <select id="tide">
+              <option value="NORMAL">NORMAL</option>
+              <option value="HIGH_TIDE" selected>HIGH_TIDE</option>
+              <option value="KING_TIDE">KING_TIDE</option>
+              <option value="FLOOD_STAGE">FLOOD_STAGE</option>
+              <option value="UNKNOWN">UNKNOWN</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="nav-row" style="margin-top: 0.9rem;">
+          <button type="button" class="mode-active" id="modeOriginBtn" data-i18n="btnPickOrigin">Clic carte : Origine (O)</button>
+          <button type="button" class="secondary" id="modeDestBtn" data-i18n="btnPickDest">Clic carte : Destination (D)</button>
+          <button type="button" class="secondary" id="fetchWeatherBtn" data-i18n="btnFetchWeather">Actualiser lieu &amp; météo 7 jours</button>
+          <button type="button" class="secondary" id="applyRainBtn" data-i18n="btnApplyRain" hidden>Appliquer pluie du jour sélectionné (mm/h)</button>
+        </div>
+
+        <p data-i18n="mapHint" style="margin:0.55rem 0 0; font-size:0.9rem; color: var(--muted);"></p>
+        <div id="mapCanvas" class="map-box" aria-label="Carte Origine, Destination et Tracé"></div>
+
+        <!-- Tableau Météo Interactif Canvas & Références Géographiques -->
+        <div class="weather-board" id="weatherBoard" aria-live="polite">
+          <div class="wb-hero">
+            <canvas id="weatherSceneCanvas" class="wb-canvas" width="960" height="240"></canvas>
+            <div class="wb-overlay">
+              <div>
+                <div class="wb-loc-pills">
+                  <span class="wb-pill" id="wbCountryPill">Pays : Canada</span>
+                  <span class="wb-pill" id="wbCityPill">Ville / Zone : Sackville, NB</span>
+                  <span class="wb-pill" id="wbRefPill">Référence GPS : 45.8977, -64.3683</span>
+                </div>
+                <h3 class="wb-title" id="wbHeading">Sackville • Marais de Tantramar, NB (Canada)</h3>
+                <p class="wb-sub" id="wbSubline">—</p>
+              </div>
+              <div>
+                <div class="wb-temp-main" id="wbTempMain">-- °C</div>
+                <p class="wb-temp-meta" id="wbTempMeta">—</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-metrics">
+            <div>
+              <span class="wb-metric-label" data-i18n="metricWind">Vent</span>
+              <span class="wb-metric-val" id="wbWindVal">-- km/h</span>
+            </div>
+            <div>
+              <span class="wb-metric-label" data-i18n="metricPrecip">Précipitations</span>
+              <span class="wb-metric-val" id="wbPrecipVal">-- mm/h</span>
+            </div>
+            <div>
+              <span class="wb-metric-label" data-i18n="metricHumidity">Humidité</span>
+              <span class="wb-metric-val" id="wbHumidityVal">-- %</span>
+            </div>
+          </div>
+
+          <div class="wb-days" id="wbDaysGrid"></div>
+        </div>
+
+        <div class="nav-row" style="margin-top: 1rem;">
+          <button type="submit" id="submitBtn" data-i18n="btnSubmit">Évaluer sécurité, itinéraire et envoi double</button>
+          <button type="button" class="secondary" id="clearBtn" data-i18n="btnReset">Réinitialiser</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="resultPanel" hidden>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <h2 data-i18n="outHeading" style="margin:0;">Synthèse d'action immédiate</h2>
+        <span id="statusBadge" class="badge caution">CAUTION</span>
+      </div>
+
+      <div class="grid-2" style="margin-top: 1rem; margin-bottom: 0.75rem;">
+        <div class="panel" id="sec-security" style="margin-bottom:0; background: var(--surface-alt);">
+          <h3 data-i18n="outSecurityLabel">Zone 1 — Sécurité routière</h3>
+          <p id="securitySummary" style="margin:0 0 0.4rem; font-weight:800;"></p>
+          <ul class="clean-list" id="hazardsList"></ul>
+        </div>
+
+        <div class="panel" style="margin-bottom:0; background: var(--surface-alt);">
+          <h3 data-i18n="outRouteLabel">Zone 2 — Itinéraire pratique</h3>
+          <p id="routeSummary" style="margin:0 0 0.4rem; font-weight:800;"></p>
+          <p style="margin:0.35rem 0;"><strong data-i18n="outExtraTimeLabel">Temps supplémentaire estimé avant départ</strong> : <span id="extraTimeVal">0 min</span></p>
+          <p style="margin:0.35rem 0 0.2rem;"><strong data-i18n="outAvoidLabel">Tronçons à éviter</strong> :</p>
+          <ul class="clean-list" id="avoidList"></ul>
+        </div>
+      </div>
+
+      <div class="panel" id="sec-dispatch" style="background: var(--surface-alt);">
+        <h3 data-i18n="outDispatchLabel">Zone 3 — Envoi double idempotent</h3>
+        <ul class="clean-list" id="dispatchList"></ul>
+      </div>
+
+      <pre id="jsonOutput" hidden></pre>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      let pickMode = "origin";
+      let lastData = null;
+      let userEditedDefaults = false;
+      let map = null;
+      let originMarker = null;
+      let destMarker = null;
+      let routePolyline = null;
+      let originCoords = [45.8977, -64.3683];
+      let destCoords = [45.8542, -64.2891];
+
+      let placeMeta = { country: "Canada", city: "Sackville, NB", ref: "45.8977, -64.3683" };
+      let forecastDays = [];
+      let selectedDayIdx = 0;
+
+      function populateDefaultsIfPristine() {
+        if (userEditedDefaults || !window.MarshWatchI18n) return;
+        const t = window.MarshWatchI18n.t;
+        document.getElementById("alertId").value = t("defaultAlertId");
+        document.getElementById("zone").value = t("defaultZone");
+        document.getElementById("origin").value = t("defaultOrigin");
+        document.getElementById("destination").value = t("defaultDestination");
+      }
+
+      function parseLatLng(text) {
+        const m = String(text || "").match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+        if (!m) return null;
+        const lat = Number(m[1]);
+        const lon = Number(m[2]);
+        if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+          return [Number(lat.toFixed(4)), Number(lon.toFixed(4))];
+        }
+        return null;
+      }
+
+      function syncCoordsFromInputs() {
+        const o = parseLatLng(document.getElementById("origin").value);
+        const d = parseLatLng(document.getElementById("destination").value);
+        if (o) originCoords = o;
+        if (d) destCoords = d;
+      }
+
+      function setPickMode(mode) {
+        pickMode = mode === "destination" ? "destination" : "origin";
+        document.getElementById("modeOriginBtn").className = pickMode === "origin" ? "mode-active" : "secondary";
+        document.getElementById("modeDestBtn").className = pickMode === "destination" ? "mode-active" : "secondary";
+      }
+
+      function makePinIcon(label, cls) {
+        if (!window.L) return null;
+        return L.divIcon({
+          className: "",
+          html: `<span class="map-pin ${cls}">${label}</span>`,
+          iconSize: [36, 30],
+          iconAnchor: [18, 15]
+        });
+      }
+
+      function updateMapAndTrace() {
+        syncCoordsFromInputs();
+        if (!map || !window.L) return;
+        if (!originMarker) originMarker = L.marker(originCoords, { icon: makePinIcon("O", "origin") }).addTo(map);
+        else originMarker.setLatLng(originCoords);
+        if (!destMarker) destMarker = L.marker(destCoords, { icon: makePinIcon("D", "dest") }).addTo(map);
+        else destMarker.setLatLng(destCoords);
+        if (routePolyline) map.removeLayer(routePolyline);
+        routePolyline = L.polyline([originCoords, destCoords], { color: "#0369a1", weight: 5, opacity: 0.9 }).addTo(map);
+      }
+
+      function initMap() {
+        const box = document.getElementById("mapCanvas");
+        if (!box || !window.L || box._leaflet_id) return;
+        syncCoordsFromInputs();
+        map = L.map("mapCanvas").setView(originCoords, 12);
+
+        const primaryTiles = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          subdomains: "abcd",
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap &copy; CARTO"
+        });
+        const fallbackTiles = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 19,
+          attribution: "Tiles &copy; Esri"
+        });
+        let tileErr = 0;
+        primaryTiles.on("tileerror", () => {
+          tileErr += 1;
+          if (tileErr >= 3 && !map.hasLayer(fallbackTiles)) {
+            map.removeLayer(primaryTiles);
+            fallbackTiles.addTo(map);
+          }
+        });
+        primaryTiles.addTo(map);
+        updateMapAndTrace();
+
+        map.on("click", (e) => {
+          userEditedDefaults = true;
+          const lat = Number(e.latlng.lat.toFixed(4));
+          const lon = Number(e.latlng.lng.toFixed(4));
+          if (pickMode === "origin") {
+            originCoords = [lat, lon];
+            document.getElementById("origin").value = `${lat}, ${lon}`;
+          } else {
+            destCoords = [lat, lon];
+            document.getElementById("destination").value = `${lat}, ${lon}`;
+          }
+          updateMapAndTrace();
+          refreshLocationAndWeather();
+        });
+      }
+
+      function drawMarshWeatherCanvas(weatherCode, precipMm) {
+        const canvas = document.getElementById("weatherSceneCanvas");
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+
+        const isRain = precipMm > 0.2 || (weatherCode >= 51 && weatherCode <= 82);
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+        if (isRain) {
+          skyGrad.addColorStop(0, "#1e293b");
+          skyGrad.addColorStop(1, "#334155");
+        } else {
+          skyGrad.addColorStop(0, "#1d4ed8");
+          skyGrad.addColorStop(1, "#3b82f6");
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        if (!isRain) {
+          ctx.fillStyle = "rgba(251, 191, 36, 0.28)";
+          ctx.beginPath();
+          ctx.arc(w * 0.78, h * 0.26, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.arc(w * 0.78, h * 0.26, 16, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#94a3b8";
+          ctx.beginPath();
+          ctx.arc(w * 0.75, h * 0.25, 18, 0, Math.PI * 2);
+          ctx.arc(w * 0.79, h * 0.24, 22, 0, Math.PI * 2);
+          ctx.arc(w * 0.83, h * 0.26, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#4b4438";
+        ctx.fillRect(0, h * 0.64, w, h * 0.36);
+
+        ctx.strokeStyle = isRain ? "#38bdf8" : "#2563eb";
+        ctx.lineWidth = isRain ? 14 : 10;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.36, h * 0.65);
+        ctx.bezierCurveTo(w * 0.44, h * 0.78, w * 0.38, h * 0.88, w * 0.52, h);
+        ctx.stroke();
+
+        ctx.fillStyle = "#991b1b";
+        ctx.fillRect(w * 0.68, h * 0.57, 26, 16);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.675, h * 0.57);
+        ctx.lineTo(w * 0.68 + 13, h * 0.51);
+        ctx.lineTo(w * 0.68 + 26.5, h * 0.57);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function weatherIconText(code, precip) {
+        if (precip > 0.5 || (code >= 51 && code <= 82)) return "🌧️";
+        if (code >= 71 && code <= 77) return "❄️";
+        if (code === 0 || code === 1) return "☀️";
+        return "⛅";
+      }
+
+      function weatherConditionLabel(code, precip, lang) {
+        if (precip > 0.5 || (code >= 51 && code <= 82)) return lang === "fr" ? "Pluie" : "Rain";
+        if (code >= 71 && code <= 77) return lang === "fr" ? "Neige" : "Snow";
+        if (code === 0 || code === 1) return lang === "fr" ? "Ensoleillé" : "Sunny";
+        return lang === "fr" ? "Partiellement nuageux" : "Partly cloudy";
+      }
+
+      function renderWeatherBoard() {
+        if (!window.MarshWatchI18n) return;
+        const i18n = window.MarshWatchI18n;
+        const lang = i18n.getLang();
+        const t = i18n.t;
+
+        document.getElementById("wbCountryPill").textContent = `${t("locCountryLabel")} : ${placeMeta.country}`;
+        document.getElementById("wbCityPill").textContent = `${t("locCityLabel")} : ${placeMeta.city}`;
+        document.getElementById("wbRefPill").textContent = `${t("locRefLabel")} : ${placeMeta.ref}`;
+        document.getElementById("wbHeading").textContent = `${placeMeta.city} • ${placeMeta.country} (${placeMeta.ref})`;
+
+        if (!forecastDays.length) {
+          document.getElementById("wbSubline").textContent = t("weatherUnavailable");
+          drawMarshWeatherCanvas(1, 0);
+          return;
+        }
+
+        const day = forecastDays[selectedDayIdx] || forecastDays[0];
+        const cond = weatherConditionLabel(day.code, day.precipMm, lang);
+        const obsSuffix = day.obsTime ? ` • ${day.obsTime}` : "";
+        document.getElementById("wbSubline").textContent = `${day.dateLabel} • ${cond}${obsSuffix}`;
+        document.getElementById("wbTempMain").textContent = `${Math.round(day.currentTemp)} °C`;
+        document.getElementById("wbTempMeta").textContent =
+          `${t("feelsLikeLabel")} ${Math.round(day.feelsLike)} °C • Max ${Math.round(day.maxTemp)}° / Min ${Math.round(day.minTemp)}°`;
+
+        document.getElementById("wbWindVal").textContent = `${Math.round(day.windKmh)} km/h`;
+        document.getElementById("wbPrecipVal").textContent = `${day.precipMm} mm/h (${day.precipProb}%)`;
+        document.getElementById("wbHumidityVal").textContent = `${Math.round(day.humidity)} %`;
+
+        drawMarshWeatherCanvas(day.code, day.precipMm);
+
+        const grid = document.getElementById("wbDaysGrid");
+        grid.innerHTML = "";
+        forecastDays.forEach((d, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "wb-day-btn" + (idx === selectedDayIdx ? " active" : "");
+          btn.innerHTML =
+            `<span>${d.shortLabel}</span>` +
+            `<span style="font-size:1.25rem;">${weatherIconText(d.code, d.precipMm)}</span>` +
+            `<span>${Math.round(d.maxTemp)}° / <span style="color:#94a3b8;">${Math.round(d.minTemp)}°</span></span>` +
+            `<span class="wb-precip-pill">${d.precipProb}%</span>`;
+          btn.addEventListener("click", () => {
+            selectedDayIdx = idx;
+            renderWeatherBoard();
+          });
+          grid.appendChild(btn);
+        });
+
+        document.getElementById("applyRainBtn").hidden = false;
+      }
+
+      async function resolvePlaceReference(lat, lon) {
+        placeMeta = {
+          country: "Canada",
+          city: "Sackville / Tantramar, NB",
+          ref: `${lat}, ${lon}`
+        };
+        try {
+          const lang = window.MarshWatchI18n ? window.MarshWatchI18n.getLang() : "fr";
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=${lang}`;
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const data = await res.json();
+          const addr = (data && data.address) || {};
+          const city = addr.city || addr.town || addr.village || addr.municipality || addr.county || "Zone sélectionnée";
+          const state = addr.state || addr.region || "";
+          const country = addr.country || "—";
+          placeMeta = {
+            country,
+            city: state ? `${city}, ${state}` : city,
+            ref: `${lat}, ${lon}`
+          };
+        } catch (_) {}
+      }
+
+      async function refreshLocationAndWeather() {
+        syncCoordsFromInputs();
+        const pt = pickMode === "origin" ? originCoords : destCoords;
+        await resolvePlaceReference(pt[0], pt[1]);
+
+        try {
+          const url =
+            `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(pt[0])}&longitude=${encodeURIComponent(pt[1])}` +
+            `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m` +
+            `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max` +
+            `&timezone=auto&forecast_days=7`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("forecast failed");
+          const json = await res.json();
+          const cur = json.current || {};
+          const daily = json.daily || {};
+          const dates = daily.time || [];
+          const lang = window.MarshWatchI18n ? window.MarshWatchI18n.getLang() : "fr";
+
+          forecastDays = dates.map((iso, i) => {
+            const dt = new Date(`${iso}T12:00:00`);
+            const shortLabel = dt.toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA", { weekday: "short", day: "numeric" });
+            const dateLabel = dt.toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA", { weekday: "long", day: "numeric", month: "short" });
+            const dailyPrecipMm = Number(daily.precipitation_sum?.[i] ?? 0);
+            const approxHourlyRain = i === 0
+              ? Number(cur.precipitation ?? 0)
+              : Number((dailyPrecipMm / 6).toFixed(1));
+            return {
+              shortLabel,
+              dateLabel,
+              obsTime: i === 0 && cur.time ? cur.time : "",
+              code: i === 0 ? Number(cur.weather_code ?? daily.weather_code?.[i] ?? 1) : Number(daily.weather_code?.[i] ?? 1),
+              currentTemp: i === 0 ? Number(cur.temperature_2m ?? daily.temperature_2m_max?.[i] ?? 0) : Number(daily.temperature_2m_max?.[i] ?? 0),
+              feelsLike: i === 0 ? Number(cur.apparent_temperature ?? cur.temperature_2m ?? 0) : Number(daily.temperature_2m_min?.[i] ?? 0),
+              maxTemp: Number(daily.temperature_2m_max?.[i] ?? 0),
+              minTemp: Number(daily.temperature_2m_min?.[i] ?? 0),
+              windKmh: i === 0 ? Number(cur.wind_speed_10m ?? 0) : Number(daily.wind_speed_10m_max?.[i] ?? 0),
+              humidity: Number(cur.relative_humidity_2m ?? 50),
+              precipProb: Number(daily.precipitation_probability_max?.[i] ?? 0),
+              precipMm: Math.max(0, Number(approxHourlyRain.toFixed(1)))
+            };
+          });
+          selectedDayIdx = 0;
+        } catch (_) {
+          forecastDays = [];
+        }
+        renderWeatherBoard();
+      }
+
+      function highlightZoneFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const zone = params.get("zone") || window.location.hash.replace(/^#/, "");
+        if (!zone) return;
+        ["sec-security", "sec-route", "sec-dispatch"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("highlighted", id === zone);
+        });
+      }
+
+      function renderList(ul, items, emptyText) {
+        ul.innerHTML = "";
+        const list = Array.isArray(items) && items.length > 0 ? items : [emptyText];
+        list.forEach((txt) => {
+          const li = document.createElement("li");
+          li.textContent = txt;
+          ul.appendChild(li);
+        });
+      }
+
+      function renderResult(data) {
+        if (!data || !window.MarshWatchI18n) return;
+        lastData = data;
+        const i18n = window.MarshWatchI18n;
+        const t = i18n.t;
+        document.getElementById("resultPanel").hidden = false;
+
+        const badge = document.getElementById("statusBadge");
+        badge.textContent = data.security_status;
+        badge.className = "badge " + (
+          data.security_status === "FLOODED_CLOSED" ? "closed" :
+          data.security_status === "CAUTION" ? "caution" : "safe"
+        );
+
+        const diag = data.diagnostics || {};
+        const diagLine = [
+          `${t("diagFlooded")}: ${diag.flooded_zones ? t("yesLabel") : t("noLabel")}`,
+          `${t("diagBackflow")}: ${diag.backflow ? t("yesLabel") : t("noLabel")}`,
+          `${t("diagHydro")}: ${diag.hydroplaning ? t("yesLabel") : t("noLabel")}`
+        ].join(" • ");
+
+        document.getElementById("securitySummary").textContent =
+          `${data.security_status} — ${data.zone} (${data.effective_load}) | ${diagLine}`;
+        renderList(document.getElementById("hazardsList"), data.hazards, t("noneItem"));
+
+        document.getElementById("routeSummary").textContent = data.recommended_route;
+        document.getElementById("extraTimeVal").textContent = `+${data.estimated_extra_minutes} ${t("minutesSuffix")}`;
+        renderList(document.getElementById("avoidList"), data.avoid_segments, t("noneItem"));
+
+        const d = data.dual_dispatch || {};
+        renderList(
+          document.getElementById("dispatchList"),
+          [
+            `Alert ID: ${data.alert_id}`,
+            `Push: ${d.push_notification && d.push_notification.deduplicated ? t("dedupTrue") : t("dedupFalse")}`,
+            `Email: ${d.email && d.email.deduplicated ? t("dedupTrue") : t("dedupFalse")}`
+          ],
+          t("noneItem")
+        );
+
+        const jsonBox = document.getElementById("jsonOutput");
+        jsonBox.textContent = JSON.stringify(data, null, 2);
+        jsonBox.hidden = i18n.getStressMode() === "high";
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        populateDefaultsIfPristine();
+        highlightZoneFromUrl();
+        drawMarshWeatherCanvas(1, 0);
+        setTimeout(() => {
+          initMap();
+          updateMapAndTrace();
+          refreshLocationAndWeather();
+        }, 120);
+
+        ["alertId", "zone", "origin", "destination"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener("input", () => {
+              userEditedDefaults = true;
+              if (id === "origin" || id === "destination") updateMapAndTrace();
+            });
+          }
+        });
+
+        document.getElementById("modeOriginBtn").addEventListener("click", () => {
+          setPickMode("origin");
+          refreshLocationAndWeather();
+        });
+        document.getElementById("modeDestBtn").addEventListener("click", () => {
+          setPickMode("destination");
+          refreshLocationAndWeather();
+        });
+        document.getElementById("fetchWeatherBtn").addEventListener("click", () => {
+          initMap();
+          updateMapAndTrace();
+          refreshLocationAndWeather();
+        });
+        document.getElementById("applyRainBtn").addEventListener("click", () => {
+          const day = forecastDays[selectedDayIdx];
+          if (day) {
+            document.getElementById("rain").value = String(day.precipMm);
+          }
+        });
+
+        document.getElementById("advisoryForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          updateMapAndTrace();
+          const payload = {
+            alert_id: document.getElementById("alertId").value.trim(),
+            zone: document.getElementById("zone").value.trim(),
+            origin: document.getElementById("origin").value.trim(),
+            destination: document.getElementById("destination").value.trim(),
+            rainfall_mm_per_hr: Number(document.getElementById("rain").value),
+            tide_status: document.getElementById("tide").value
+          };
+          const res = await fetch("/api/advisory", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          renderResult(await res.json());
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", () => {
+          userEditedDefaults = false;
+          document.getElementById("advisoryForm").reset();
+          populateDefaultsIfPristine();
+          updateMapAndTrace();
+          refreshLocationAndWeather();
+          document.getElementById("resultPanel").hidden = true;
+          lastData = null;
+        });
+
+        document.addEventListener("marshwatch:langchange", () => {
+          populateDefaultsIfPristine();
+          refreshLocationAndWeather();
+          if (lastData) renderResult(lastData);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
