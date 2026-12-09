@@ -48,3 +48,4 @@ data/*.db
 data/*.sqlite*
 logs/*.jsonl
 logs/*.log
+ssl/*.crt
